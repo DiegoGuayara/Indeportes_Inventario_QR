@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+back/.env
+front/.env
+back/inventory-service/src/generated/
+back/inventory-service/uploads/

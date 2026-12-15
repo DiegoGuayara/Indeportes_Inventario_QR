@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum AssetStatus {
+  ACTIVE
+  MAINTENANCE
+  RETIRED
+}
+
+model Asset {
+  id            String      @id @default(cuid()) @db.VarChar(30)
+  inventoryCode String      @unique @db.VarChar(80)
+  name          String      @db.VarChar(180)
+  category      String      @db.VarChar(100)
+  qrImagePath   String      @db.VarChar(512)
+  responsible   String      @db.VarChar(160)
+  location      String      @db.VarChar(180)
+  status        AssetStatus @default(ACTIVE)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([responsible])
+  @@index([status])
+}

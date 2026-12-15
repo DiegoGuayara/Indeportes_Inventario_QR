@@ -1,0 +1,44 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-localroot}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-inventario}
+      MYSQL_USER: ${MYSQL_USER:-inventario}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-inventario}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-localroot}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  inventory-service:
+    build:
+      context: ./inventory-service
+    restart: unless-stopped
+    environment:
+      PORT: 3001
+      FRONTEND_URL: http://localhost:5173
+      DATABASE_URL: mysql://${MYSQL_USER:-inventario}:${MYSQL_PASSWORD:-inventario}@mysql:3306/${MYSQL_DATABASE:-inventario}
+      DATABASE_HOST: mysql
+      DATABASE_PORT: 3306
+      DATABASE_USER: ${MYSQL_USER:-inventario}
+      DATABASE_PASSWORD: ${MYSQL_PASSWORD:-inventario}
+      DATABASE_NAME: ${MYSQL_DATABASE:-inventario}
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - inventory_uploads:/app/uploads
+
+volumes:
+  mysql_data:
+  inventory_uploads:
