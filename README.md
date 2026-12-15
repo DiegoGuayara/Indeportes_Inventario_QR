@@ -1,6 +1,6 @@
 # Inventario QR Indeportes
 
-Aplicación web modular para registrar bienes institucionales y asociar cada bien con un responsable, una ubicación, un estado y el enlace de Drive que contiene su código QR.
+Aplicación web modular para registrar bienes institucionales y asociar cada bien con una imagen QR, un responsable, una ubicación y un estado.
 
 ## Estructura
 
@@ -62,3 +62,22 @@ El frontend usa `http://localhost:3001/api` por defecto. Puedes cambiarlo con `f
 - `DELETE /api/assets/:id`: eliminar un bien.
 
 El código del bien es único. El formulario acepta una imagen QR PNG, JPG o WEBP de hasta 5 MB; el servicio guarda el archivo en un volumen de Docker y la base de datos conserva su ruta. El QR se muestra tal como lo subiste, sin generarlo ni modificarlo.
+
+## Despliegue en Vercel y Railway
+
+La aplicación puede desplegarse con el frontend en Vercel y el servicio de inventario y MySQL en Railway. Antes, aplica y confirma las migraciones con `prisma migrate dev`; el contenedor de Railway aplica las migraciones confirmadas con `prisma migrate deploy` al iniciar.
+
+### Vercel (frontend)
+
+- Importa el repositorio y define `front` como **Root Directory**.
+- Build command: `npm run build`; output directory: `dist`.
+- Agrega `VITE_API_URL=https://<dominio-publico-del-servicio-railway>/api` como variable de Production (y Preview si aplica). Vite la incorpora al compilar; vuelve a desplegar cuando la cambies.
+
+### Railway (API y MySQL)
+
+- Crea un servicio MySQL y otro servicio desde el repositorio, con `back/inventory-service` como **Root Directory** para que Railway use su Dockerfile.
+- En la API agrega `DATABASE_URL=${{MySQL.MYSQL_URL}}` usando el nombre real del servicio MySQL de tu proyecto, y `FRONTEND_URLS=https://<dominio-de-vercel>`. Para permitir varios frontends, sepáralos por coma.
+- Genera un dominio público para la API; ese será el host de `VITE_API_URL` en Vercel. Mantén MySQL en la red privada de Railway.
+- Asocia un volumen persistente al servicio de la API con mount path `/app/uploads`; de lo contrario, las imágenes QR guardadas localmente pueden desaparecer al redeplegar.
+- Asegúrate de que el servicio MySQL tenga su almacenamiento persistente conectado a `/var/lib/mysql`.
+- El servicio escucha en el `PORT` que Railway proporciona y expone `/health` para verificar que está activo.

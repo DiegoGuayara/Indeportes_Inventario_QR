@@ -2,12 +2,14 @@ import 'dotenv/config'
 import { PrismaMariaDb } from '@prisma/adapter-mariadb'
 import { PrismaClient } from '../generated/prisma/client.js'
 
+const connectionUrl = new URL(process.env.DATABASE_URL ?? 'mysql://inventario:inventario@localhost:3307/inventario')
+
 const adapter = new PrismaMariaDb({
-  host: process.env.DATABASE_HOST ?? 'localhost',
-  port: Number(process.env.DATABASE_PORT ?? 3306),
-  user: process.env.DATABASE_USER ?? 'inventario',
-  password: process.env.DATABASE_PASSWORD ?? 'inventario',
-  database: process.env.DATABASE_NAME ?? 'inventario',
+  host: connectionUrl.hostname,
+  port: Number(connectionUrl.port || 3306),
+  user: decodeURIComponent(connectionUrl.username),
+  password: decodeURIComponent(connectionUrl.password),
+  database: decodeURIComponent(connectionUrl.pathname.replace(/^\//, '')),
   connectionLimit: 5,
 })
 
